@@ -388,7 +388,6 @@ const definitions = html`
 `;
 ```
 
-${definitions}
 
 ## How common are mental illness and drug use disorders?
 
