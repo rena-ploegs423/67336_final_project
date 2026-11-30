@@ -257,6 +257,12 @@ const svg = d3.create("svg")
   .attr("role", "img")
   .style("font-family", '"Helvetica Neue", Arial, sans-serif');
 
+// Reveal window: lines are clipped to the years up to the current step's `through` year.
+const revealRect = svg.append("defs").append("clipPath").attr("id", "story-reveal")
+  .append("rect")
+  .attr("x", 0).attr("y", 0)
+  .attr("width", x(1999) + 3).attr("height", H);
+
 // Shaded span (X-waiver years), drawn under everything else.
 const band = svg.append("g").attr("opacity", 0);
 band.append("rect")
@@ -306,13 +312,15 @@ lineGroups.append("path")
   .attr("stroke-dasharray", d => d.dash)
   .attr("stroke-linejoin", "round")
   .attr("stroke-linecap", "round")
+  .attr("clip-path", "url(#story-reveal)")
   .attr("d", d => line(byDrug.get(d.key)));
 
-// Direct labels at each line's last point (text stays in ink colors; a short key carries identity).
+// Direct labels that ride the edge of the reveal (positioned by renderStory).
+// Text stays in ink colors; a short key carries identity.
 const endLabels = lineGroups.append("g")
   .attr("transform", d => {
-    const last = byDrug.get(d.key).at(-1);
-    return `translate(${x(last.year) + 8},${y(last.deaths)})`;
+    const first = byDrug.get(d.key)[0];
+    return `translate(${x(first.year) + 8},${y(first.deaths)})`;
   });
 
 endLabels.append("line")
@@ -320,9 +328,10 @@ endLabels.append("line")
   .attr("stroke", d => d.color).attr("stroke-width", 3)
   .attr("stroke-dasharray", d => d.dash);
 
-endLabels.append("text")
+const endLabelText = endLabels.append("text")
   .attr("x", 19).attr("dy", "0.35em")
   .attr("font-size", 12).attr("font-weight", 600).attr("fill", "#222222")
+  .attr("paint-order", "stroke").attr("stroke", "#ffffff").attr("stroke-width", 3).attr("stroke-linejoin", "round")
   .text(d => d.label.replace(/ \(.*\)/, ""));
 
 // Annotation layer sits above the lines.
@@ -350,62 +359,62 @@ const storySvg = svg.node();
 
 const stages = [
   {
+    through: 1999,
     visible: ["all"], focus: ["all"],
     aria: "Total U.S. overdose deaths rose from 16,849 in 1999 to a peak of 107,941 in 2022.",
     markers: [],
     notes: [
-      {drug: "all", year: 1999, text: `${fmt(valueAt("all", 1999))} deaths (1999)`, dx: 6, dy: -14, anchor: "start"},
-      {drug: "all", year: 2022, text: `${fmt(valueAt("all", 2022))} (2022 peak)`, dx: -8, dy: -14, anchor: "end"}
+      {drug: "all", year: 1999, text: "", dx: 0, dy: 0, anchor: "start"}
     ]
   },
   {
+    through: 2010,
     visible: ["all", "rx_opioid"], focus: ["rx_opioid"],
     aria: "Prescription opioid deaths rose from 3,442 in 1999 to 17,087 in 2016.",
     markers: [],
     notes: [
-      {drug: "rx_opioid", year: 1999, text: fmt(valueAt("rx_opioid", 1999)), dx: 6, dy: 16, anchor: "start"},
-      {drug: "rx_opioid", year: 2016, text: `${fmt(valueAt("rx_opioid", 2016))} (2016 peak)`, dx: 0, dy: -14, anchor: "middle"}
+      {drug: "rx_opioid", year: 1999, text: fmt(valueAt("rx_opioid", 1999)), dx: 6, dy: 16, anchor: "start"}
     ]
   },
   {
+    through: 2010,
     visible: ["all", "rx_opioid"], focus: ["rx_opioid"],
     aria: "A 1980 letter claiming addiction was rare was used to downplay opioid risks.",
     markers: [],
     notes: []
   },
   {
+    through: 2016,
     visible: ["all", "rx_opioid", "heroin"], focus: ["heroin"],
     aria: "After the 2010 OxyContin reformulation, heroin deaths rose from 3,036 in 2010 to 15,469 in 2016.",
     markers: [{year: 2010, text: "2010: OxyContin reformulated", row: 0}],
     notes: [
-      {drug: "heroin", year: 2010, text: fmt(valueAt("heroin", 2010)), dx: 6, dy: 16, anchor: "start"},
-      {drug: "heroin", year: 2016, text: `${fmt(valueAt("heroin", 2016))} (2016)`, dx: 8, dy: 4, anchor: "start"}
+      {drug: "heroin", year: 2010, text: fmt(valueAt("heroin", 2010)), dx: 6, dy: 16, anchor: "start"}
     ]
   },
   {
+    through: 2016,
     visible: ["all", "rx_opioid", "heroin"], focus: ["all", "rx_opioid", "heroin"], band: true,
     aria: "From 2000 to 2023, doctors needed a special federal waiver to prescribe buprenorphine.",
     markers: [],
     notes: []
   },
   {
+    through: 2022,
     visible: ["all", "rx_opioid", "heroin", "synthetic"], focus: ["synthetic"],
     aria: "Synthetic opioid deaths, mostly fentanyl, reached 73,838 in 2022.",
     markers: [{year: 2013, text: "~2013: fentanyl enters the supply", row: 0}],
-    notes: [
-      {drug: "synthetic", year: 2022, text: `${fmt(valueAt("synthetic", 2022))} (2022)`, dx: -8, dy: 4, anchor: "end"}
-    ]
+    notes: []
   },
   {
+    through: 2023,
     visible: ["all", "rx_opioid", "heroin", "synthetic", "cocaine", "psychostimulant"], focus: ["cocaine", "psychostimulant"],
     aria: "Cocaine deaths reached 29,449 and psychostimulant deaths 34,855 in 2023.",
     markers: [],
-    notes: [
-      {drug: "psychostimulant", year: 2023, text: fmt(valueAt("psychostimulant", 2023)), dx: -6, dy: -12, anchor: "end"},
-      {drug: "cocaine", year: 2023, text: fmt(valueAt("cocaine", 2023)), dx: -6, dy: 18, anchor: "end"}
-    ]
+    notes: []
   },
   {
+    through: 2024,
     visible: ["all", "rx_opioid", "heroin", "synthetic", "cocaine", "psychostimulant"],
     focus: ["all", "rx_opioid", "heroin", "synthetic", "cocaine", "psychostimulant"],
     aria: "Total overdose deaths fell from 105,007 in 2023 to 79,384 in 2024.",
@@ -416,6 +425,7 @@ const stages = [
     ]
   },
   {
+    through: 2024,
     visible: ["all", "rx_opioid", "heroin", "synthetic", "cocaine", "psychostimulant"], focus: [], fade: true,
     aria: "About half of adults with a drug use disorder also have a mental illness.",
     markers: [],
@@ -442,6 +452,36 @@ function renderStory(index) {
     });
 
   band.transition().duration(dur).attr("opacity", stage.band ? 1 : 0);
+
+  // Reveal the lines up to this step's year (the chart fills in left to right).
+  const revealDur = reduced ? 0 : 800;
+  revealRect.transition().duration(revealDur).ease(d3.easeCubicInOut)
+    .attr("width", x(stage.through) + 3);
+
+  // End labels ride the reveal edge: each sits at its line's last revealed point.
+  // Focused lines also show their value when only one or two lines are in focus.
+  const showValues = !stage.fade && stage.focus.length <= 2;
+  const ends = new Map(series.map(s => {
+    const last = byDrug.get(s.key).filter(d => d.year <= stage.through).at(-1);
+    return [s.key, {year: last.year, value: last.deaths, y: y(last.deaths)}];
+  }));
+  // Nudge visible labels apart so none sit closer than 14px vertically.
+  const shownEnds = [...ends.entries()]
+    .filter(([key]) => stage.visible.includes(key))
+    .map(([, e]) => e)
+    .sort((a, b) => a.y - b.y);
+  for (let i = 1; i < shownEnds.length; i++) {
+    if (shownEnds[i].y - shownEnds[i - 1].y < 14) shownEnds[i].y = shownEnds[i - 1].y + 14;
+  }
+  endLabels.transition().duration(revealDur).ease(d3.easeCubicInOut)
+    .attr("transform", d => {
+      const e = ends.get(d.key);
+      return `translate(${x(e.year) + 8},${e.y})`;
+    });
+  endLabelText.text(d => {
+    const name = d.label.replace(/ \(.*\)/, "");
+    return showValues && stage.focus.includes(d.key) ? `${name} ${fmt(ends.get(d.key).value)}` : name;
+  });
 
   // Event markers: dashed rule + label at the top of the plot.
   markerLayer.selectAll("*").remove();
@@ -491,7 +531,7 @@ function showHover(event) {
   if (!shown.length) return hideHover();
 
   const [px] = d3.pointer(event, storySvg);
-  const year = Math.max(1999, Math.min(2024, Math.round(x.invert(px))));
+  const year = Math.max(1999, Math.min(stage.through, Math.round(x.invert(px))));
   const rows = shown
     .map(s => ({s, value: valueAt(s.key, year)}))
     .filter(d => d.value != null)
