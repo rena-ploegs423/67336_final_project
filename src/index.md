@@ -3,7 +3,7 @@ toc: false
 theme: [air, wide]
 ---
 
-# Drug Addiction Crisis In America
+# Drug Addiction Crisis in America
 
 ## By Eu-Rway Chew, Serena Ploeger, Zdenek Rusek Kotva
 
