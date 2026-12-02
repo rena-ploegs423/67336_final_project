@@ -20,17 +20,6 @@ COLORS.supply = COLORS.both;
 // light-to-dark color range for one hue (for choropleths that should match a fixed brand color)
 export const ramp = (c) => [d3.interpolateRgb("white", c)(0.12), d3.color(c).darker(0.4).formatHex()];
 
-export const REGIONS = ["Northeast", "Midwest", "South", "West"];
-const REGION_STATES = {
-  Northeast: "CT ME MA NH RI VT NJ NY PA",
-  Midwest: "IL IN MI OH WI IA KS MN MO NE ND SD",
-  South: "DE DC FL GA MD NC SC VA WV AL KY MS TN AR LA OK TX",
-  West: "AZ CO ID MT NV NM UT WY AK CA HI OR WA"
-};
-export const regionOf = Object.fromEntries(
-  Object.entries(REGION_STATES).flatMap(([region, list]) => list.split(" ").map((abbr) => [abbr, region]))
-);
-
 // Choropleth of one percentage measure. Default scale is a fixed 0-100 so color differences are honest; pass domain for rare measures.
 export function stateMap(us, rows, {value, scheme, range, label, width, detail, domain = [0, 100]}) {
   const byName = new Map(rows.map((r) => [r.state, r]));
@@ -52,29 +41,6 @@ export function stateMap(us, rows, {value, scheme, range, label, width, detail, 
         }
       }),
       Plot.geo(borders, {stroke: "white", strokeOpacity: 0.8, strokeWidth: 0.7})
-    ]
-  });
-}
-
-// Sorted dot chart of the supply measure for one region (dots + thin stem from 0). No interval: it is a count of facilities, not a survey estimate.
-export function supplyDots(rows, region, {width}) {
-  const data = rows.filter((r) => regionOf[r.state_abbr] === region).sort((a, b) => b.cooc_facilities_pct - a.cooc_facilities_pct);
-  const all = 100 * d3.sum(rows, (r) => r.cooc_facilities) / d3.sum(rows, (r) => r.su_facilities);
-  return Plot.plot({
-    width,
-    marginLeft: 120,
-    marginTop: 22,
-    height: 22 * data.length + 70,
-    x: {domain: [0, 100], label: "Substance use treatment facilities offering co-occurring mental illness care (%)", tickFormat: (d) => d + "%", grid: false},
-    y: {label: null, domain: data.map((d) => d.state)},
-    marks: [
-      Plot.ruleX([all], {strokeDasharray: "3,3", strokeOpacity: 0.6}),
-      Plot.text([`All states ${all.toFixed(0)}%`], {x: all, frameAnchor: "top", dy: -16, fontSize: 11}),
-      Plot.ruleY(data, {y: "state", x1: 0, x2: "cooc_facilities_pct", stroke: COLORS.supply, strokeOpacity: 0.35, strokeWidth: 2}),
-      Plot.dot(data, {
-        x: "cooc_facilities_pct", y: "state", fill: COLORS.supply, r: 4, tip: true,
-        title: (d) => `${d.state}\n${d.cooc_facilities_pct.toFixed(0)}% of substance use treatment facilities offer care for co-occurring serious mental illness\n(${d.cooc_facilities.toLocaleString()} of ${d.su_facilities.toLocaleString()} facilities)`
-      })
     ]
   });
 }

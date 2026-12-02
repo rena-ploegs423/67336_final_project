@@ -11,9 +11,7 @@ import * as d3 from "npm:d3";
 import {
   COLORS,
   ramp,
-  REGIONS,
   stateMap,
-  supplyDots,
   demandSupplyScatter
 } from "./components/state.js";
 
@@ -35,6 +33,58 @@ const supplyLow = d3.least(states, (d) => d.cooc_facilities_pct);
 const supplyHigh = d3.greatest(states, (d) => d.cooc_facilities_pct);
 const medianDemand = d3.median(states, (d) => d.cooc_pct);
 const medianSupply = d3.median(states, (d) => d.cooc_facilities_pct);
+
+const demandStories = [
+  {
+    mapTitle: "Any mental illness",
+    title: "of adults had a mental illness.",
+    statistic: `${amiLow.toFixed(0)}-${amiHigh.toFixed(0)}%`,
+    description: "Share of adults who experienced any mental illness in the past year.",
+    insight: `Lowest: ${amiLowest.state} (${amiLowest.ami_pct.toFixed(1)}%). Highest: ${amiHighest.state} (${amiHighest.ami_pct.toFixed(1)}%).`,
+    value: "ami_pct",
+    color: COLORS.mental,
+    range: ramp(COLORS.mental),
+    domain: [0, 35],
+    label: "% of adults",
+    detail: (row) => `${row.state}\n${row.ami_pct.toFixed(1)}% of adults had a mental illness in the past year\n95% interval: ${row.ami_lo.toFixed(1)}%-${row.ami_hi.toFixed(1)}%`
+  },
+  {
+    mapTitle: "Substance use disorder",
+    title: "of adults had a substance use disorder.",
+    statistic: `${sudLow.toFixed(0)}-${sudHigh.toFixed(0)}%`,
+    description: "Share of adults who experienced a substance use disorder in the past year.",
+    insight: `Lowest: ${sudLowest.state} (${sudLowest.sud_pct.toFixed(1)}%). Highest: ${sudHighest.state} (${sudHighest.sud_pct.toFixed(1)}%).`,
+    value: "sud_pct",
+    color: COLORS.drug,
+    range: ramp(COLORS.drug),
+    domain: [0, 25],
+    label: "% of adults",
+    detail: (row) => `${row.state}\n${row.sud_pct.toFixed(1)}% of adults had a substance use disorder in the past year\n95% interval: ${row.sud_lo.toFixed(1)}%-${row.sud_hi.toFixed(1)}%`
+  },
+  {
+    mapTitle: "Both conditions",
+    title: "of adults had both conditions.",
+    statistic: `${demandRangeLow.toFixed(0)}-${demandRangeHigh.toFixed(0)}%`,
+    description: "Share of adults who experienced both a substance use disorder and a mental illness in the past year.",
+    insight: `Lowest: ${demandLowest.state} (${demandLowest.cooc_pct.toFixed(1)}%). Highest: ${demandHighest.state} (${demandHighest.cooc_pct.toFixed(1)}%).`,
+    value: "cooc_pct",
+    color: COLORS.demand,
+    range: ramp(COLORS.demand),
+    domain: [0, 12],
+    label: "% of adults",
+    detail: (row) => `${row.state}\n${row.cooc_pct.toFixed(1)}% of adults had both a substance use disorder and a mental illness\n95% interval: ${row.cooc_lo.toFixed(1)}%-${row.cooc_hi.toFixed(1)}%`
+  }
+];
+
+const supplyStory = {
+  title: "Facilities offering co-occurring care",
+  insight: `Lowest: ${supplyLow.state} (${supplyLow.cooc_facilities_pct.toFixed(1)}%). Highest: ${supplyHigh.state} (${supplyHigh.cooc_facilities_pct.toFixed(1)}%).`,
+  value: "cooc_facilities_pct",
+  range: ramp(COLORS.supply),
+  domain: [0, 100],
+  label: "% of substance use treatment facilities",
+  detail: (row) => `${row.state}\n${row.cooc_facilities_pct.toFixed(0)}% of substance use treatment facilities offer care for co-occurring serious mental illness\n(${row.cooc_facilities.toLocaleString()} of ${row.su_facilities.toLocaleString()} facilities)`
+};
 ```
 
 <style>
@@ -94,25 +144,116 @@ const medianSupply = d3.median(states, (d) => d.cooc_facilities_pct);
     color: var(--theme-foreground-muted);
   }
 
-  .state-map-grid {
+  .state-scrolly {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 24px;
+    grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.32fr);
+    column-gap: clamp(28px, 3vw, 60px);
+    align-items: start;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .state-scrolly > span {
+    display: contents;
+  }
+
+  .state-story {
+    min-width: 0;
+  }
+
+  .state-step {
+    min-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 30px 0;
+  }
+
+  .state-step h3 {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: clamp(25px, 2.2vw, 36px);
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    margin: 0 0 14px;
+    max-width: 490px;
+  }
+
+  .state-step p {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: clamp(16px, 1.2vw, 18px);
+    line-height: 1.55;
+    margin: 0;
+    max-width: 440px;
+  }
+
+  .state-stat {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: clamp(54px, 5vw, 86px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    margin-bottom: 18px;
+  }
+
+  .state-step .state-step-note {
+    margin-top: 15px;
+    color: var(--theme-foreground-muted);
+    font-size: clamp(14px, 1.05vw, 16px);
+  }
+
+  .state-map-visual {
+    position: sticky;
+    top: 10vh;
+    height: 80vh;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .state-map-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .state-map-card:first-child {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .state-card {
     min-width: 0;
   }
 
+  .state-map-card h3,
   .state-card h3,
   .state-card h4 {
     font-family: "Helvetica Neue", Arial, sans-serif;
+    margin: 0 0 10px;
   }
 
-  .region-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+  .state-map-card svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 65vh;
+  }
+
+  .state-map-caption {
+    margin: 10px 0 0;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--theme-foreground-muted);
   }
 
   .state-year-note {
@@ -124,15 +265,6 @@ const medianSupply = d3.median(states, (d) => d.cooc_facilities_pct);
     font-family: "Helvetica Neue", Arial, sans-serif;
     font-size: 14px;
     line-height: 1.55;
-  }
-
-  .state-key-insight {
-    max-width: 760px;
-    margin: 10px 0 8px;
-    font-family: "Helvetica Neue", Arial, sans-serif;
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--theme-foreground-muted);
   }
 
   .state-source {
@@ -149,9 +281,38 @@ const medianSupply = d3.median(states, (d) => d.cooc_facilities_pct);
       padding-right: 16px;
     }
 
-    .region-grid {
-      grid-template-columns: 1fr;
+    .state-scrolly {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
     }
+
+    .state-map-visual {
+      order: -1;
+      align-self: stretch;
+      top: 0;
+      height: clamp(290px, 48vh, 390px);
+      background: var(--theme-background);
+      z-index: 2;
+    }
+
+    .state-map-card svg {
+      max-height: 30vh;
+    }
+
+    .state-step {
+      min-height: 62vh;
+      padding: 25px 0;
+    }
+
+    .state-stat {
+      font-size: clamp(48px, 11vw, 70px);
+    }
+
+    .state-step h3 {
+      font-size: 27px;
+    }
+
   }
 </style>
 
@@ -186,66 +347,130 @@ display(yearNote);
 ## Demand across states
 
 <p class="state-section-description">
-Across states, ${amiLow.toFixed(0)}–${amiHigh.toFixed(0)}% of adults had a mental illness,
-${sudLow.toFixed(0)}–${sudHigh.toFixed(0)}% had a substance use disorder, and
-${demandRangeLow.toFixed(0)}–${demandRangeHigh.toFixed(0)}% had both. Blue represents mental illness,
-pink represents substance use disorder, and purple represents co-occurring demand.
+Scroll to explore how demand for mental health and substance use care varies by state. Blue represents
+mental illness, pink represents substance use disorder, and purple represents co-occurring conditions.
 </p>
 
 ```js
-const demandMaps = html`
-  <div class="state-map-grid">
-    <div class="card state-card">
-      <h3>Any mental illness</h3>
-      ${resize((width) => stateMap(us, states, {
-        value: "ami_pct",
-        range: ramp(COLORS.mental),
-        width,
-        domain: [0, 35],
-        label: "% of adults",
-        detail: (row) => `${row.state}\n${row.ami_pct.toFixed(1)}% of adults had a mental illness in the past year\n95% interval: ${row.ami_lo.toFixed(1)}%–${row.ami_hi.toFixed(1)}%`
-      }))}
-      <p class="state-key-insight">
-        <b>Key insight:</b> ${amiLowest.state} is lowest at ${amiLowest.ami_pct.toFixed(1)}%;
-        ${amiHighest.state} is highest at ${amiHighest.ami_pct.toFixed(1)}%.
-      </p>
-    </div>
-
-    <div class="card state-card">
-      <h3>Substance use disorder</h3>
-      ${resize((width) => stateMap(us, states, {
-        value: "sud_pct",
-        range: ramp(COLORS.drug),
-        width,
-        domain: [0, 25],
-        label: "% of adults",
-        detail: (row) => `${row.state}\n${row.sud_pct.toFixed(1)}% of adults had a substance use disorder in the past year\n95% interval: ${row.sud_lo.toFixed(1)}%–${row.sud_hi.toFixed(1)}%`
-      }))}
-      <p class="state-key-insight">
-        <b>Key insight:</b> ${sudLowest.state} is lowest at ${sudLowest.sud_pct.toFixed(1)}%;
-        ${sudHighest.state} is highest at ${sudHighest.sud_pct.toFixed(1)}%.
-      </p>
-    </div>
-
-    <div class="card state-card">
-      <h3>Both conditions</h3>
-      ${resize((width) => stateMap(us, states, {
-        value: "cooc_pct",
-        range: ramp(COLORS.demand),
-        width,
-        domain: [0, 12],
-        label: "% of adults",
-        detail: (row) => `${row.state}\n${row.cooc_pct.toFixed(1)}% of adults had both a substance use disorder and a mental illness\n95% interval: ${row.cooc_lo.toFixed(1)}%–${row.cooc_hi.toFixed(1)}%`
-      }))}
-      <p class="state-key-insight">
-        <b>Key insight:</b> ${demandLowest.state} is lowest at ${demandLowest.cooc_pct.toFixed(1)}%;
-        ${demandHighest.state} is highest at ${demandHighest.cooc_pct.toFixed(1)}%.
-      </p>
-    </div>
+const stateStory = html`
+  <div class="state-story">
+    ${demandStories.map((story, i) => html`
+      <div class="state-step" data-stage="${i}">
+        <div class="state-stat" style="color: ${story.color}">
+          ${story.statistic}
+        </div>
+        <h3>${story.title}</h3>
+        <p>${story.description}</p>
+        <p class="state-step-note">
+          ${story.insight}
+        </p>
+      </div>
+    `)}
   </div>
 `;
 
-display(demandMaps);
+const stateMapCards = html`
+  <div class="state-map-visual">
+    ${demandStories.map((story, i) => html`
+      <div
+        class="state-map-card"
+        data-stage="${i}"
+        aria-hidden="${i !== 0}"
+      >
+        <h3>${story.mapTitle}</h3>
+        ${resize((width) => stateMap(us, states, {
+          value: story.value,
+          range: story.range,
+          width,
+          domain: story.domain,
+          label: story.label,
+          detail: story.detail
+        }))}
+        <p class="state-map-caption">
+          State estimates; hover over a state for details.
+        </p>
+      </div>
+    `)}
+  </div>
+`;
+
+const stateScrolly = html`
+  <div class="state-scrolly">
+    ${stateStory}
+    ${stateMapCards}
+  </div>
+`;
+
+display(stateScrolly);
+```
+
+```js
+const stateSteps = stateStory.querySelectorAll(".state-step");
+const stateMapCardsSelection = d3.select(stateMapCards)
+  .selectAll(".state-map-card");
+
+function getStateStage() {
+  const screenMiddle = window.innerHeight / 2;
+  let closestStage = 0;
+  let closestDistance = Infinity;
+
+  stateSteps.forEach((step) => {
+    const bounds = step.getBoundingClientRect();
+    const middle = bounds.top + bounds.height / 2;
+    const distance = Math.abs(middle - screenMiddle);
+
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      closestStage = Number(step.dataset.stage);
+    }
+  });
+
+  return closestStage;
+}
+
+let activeStateStage = -1;
+
+function handleStateScroll() {
+  if (!stateScrolly.isConnected) return;
+
+  const nextStage = getStateStage();
+
+  if (nextStage === activeStateStage) return;
+  activeStateStage = nextStage;
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  const duration = reducedMotion ? 0 : 600;
+
+  stateMapCardsSelection
+    .interrupt()
+    .transition()
+    .duration(duration)
+    .style("opacity", function() {
+      return Number(this.dataset.stage) === nextStage ? 1 : 0;
+    });
+
+  stateMapCardsSelection
+    .style("pointer-events", function() {
+      return Number(this.dataset.stage) === nextStage ? "auto" : "none";
+    })
+    .attr("aria-hidden", function() {
+      return Number(this.dataset.stage) !== nextStage;
+    });
+}
+
+window.addEventListener("scroll", handleStateScroll, {passive: true});
+window.addEventListener("resize", handleStateScroll);
+
+const stateMapFrame = requestAnimationFrame(handleStateScroll);
+
+invalidation.then(() => {
+  cancelAnimationFrame(stateMapFrame);
+  stateMapCardsSelection.interrupt();
+  window.removeEventListener("scroll", handleStateScroll);
+  window.removeEventListener("resize", handleStateScroll);
+});
 ```
 
 </section>
@@ -255,44 +480,29 @@ display(demandMaps);
 ## Supply of integrated care
 
 <p class="state-section-description">
-The availability of integrated care (that is, the share of substance use treatment facilities that also offer care for serious mental illness) differs significantly across states and across regions. Purple is used because this supply serves people with both substance use and mental health conditions.
+The map shows the share of substance use treatment facilities that report offering care for serious
+mental illness. This describes reported services, not treatment capacity.
 </p>
 
 ```js
-const integratedSupplyMap = html`
+const supplyMap = html`
   <div class="card state-card">
-    <h3>Facilities offering co-occurring care</h3>
+    <h3>${supplyStory.title}</h3>
     ${resize((width) => stateMap(us, states, {
-      value: "cooc_facilities_pct",
-      range: ramp(COLORS.supply),
+      value: supplyStory.value,
+      range: supplyStory.range,
       width,
-      domain: [0, 100],
-      label: "% of substance use treatment facilities",
-      detail: (row) => `${row.state}\n${row.cooc_facilities_pct.toFixed(0)}% of substance use treatment facilities offer care for co-occurring serious mental illness\n(${row.cooc_facilities.toLocaleString()} of ${row.su_facilities.toLocaleString()} facilities)`
+      domain: supplyStory.domain,
+      label: supplyStory.label,
+      detail: supplyStory.detail
     }))}
-    <p class="state-key-insight">
-      <b>Key insight:</b> ${supplyLow.state} has the lowest share at ${supplyLow.cooc_facilities_pct.toFixed(1)}%;
-      ${supplyHigh.state} has the highest share at ${supplyHigh.cooc_facilities_pct.toFixed(1)}%.
+    <p class="state-map-caption">
+      ${supplyStory.insight} Hover over a state for facility counts.
     </p>
   </div>
 `;
 
-display(integratedSupplyMap);
-```
-
-```js
-const regionalSupplyCharts = html`
-  <div class="region-grid">
-    ${REGIONS.map((region) => html`
-      <div class="card state-card">
-        <h4>${region}</h4>
-        ${resize((width) => supplyDots(states, region, {width}))}
-      </div>
-    `)}
-  </div>
-`;
-
-display(regionalSupplyCharts);
+display(supplyMap);
 ```
 
 </section>
