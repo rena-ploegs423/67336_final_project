@@ -82,7 +82,7 @@ const supplyStory = {
   value: "cooc_facilities_pct",
   range: ramp(COLORS.supply),
   domain: [0, 100],
-  label: "% of substance use treatment facilities",
+  label: "% of facilities",
   detail: (row) => `${row.state}\n${row.cooc_facilities_pct.toFixed(0)}% of substance use treatment facilities offer care for co-occurring serious mental illness\n(${row.cooc_facilities.toLocaleString()} of ${row.su_facilities.toLocaleString()} facilities)`
 };
 ```
@@ -248,19 +248,10 @@ const supplyStory = {
     max-height: 65vh;
   }
 
-  .state-map-comparison {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(12px, 1.5vw, 24px);
-    align-items: start;
-  }
-
-  .state-map-panel {
-    min-width: 0;
-  }
-
-  .state-map-panel h3 {
-    font-size: clamp(16px, 1.35vw, 22px);
+  .state-map-card figure > svg:first-of-type {
+    width: 180px;
+    max-width: 100%;
+    max-height: none;
   }
 
   .state-map-caption {
@@ -311,11 +302,6 @@ const supplyStory = {
       z-index: 2;
     }
 
-    .state-map-comparison {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
-    }
-
     .state-map-card svg {
       max-height: 30vh;
     }
@@ -364,23 +350,41 @@ display(yearNote);
 
 <section class="state-section">
 
-## Demand across states
+## Demand and supply across states
 
 <p class="state-section-description">
-Scroll through the three demand maps to explore how mental health and substance use care needs vary
-by state. Blue represents mental illness, pink represents substance use disorder, and purple represents
-co-occurring conditions.
+Scroll through demand for mental health and substance use care, then see the share of treatment
+facilities offering integrated care. Demand maps use a 0–35% scale of adults; the supply map uses a
+0–100% scale of facilities. Blue represents mental illness, pink represents substance use disorder,
+and purple represents co-occurring conditions.
 </p>
 
 ```js
+const stateStories = [
+  ...demandStories.map((story) => ({
+    ...story,
+    stepTitle: story.title,
+    caption: "State estimates; hover over a state for details."
+  })),
+  {
+    ...supplyStory,
+    mapTitle: supplyStory.title,
+    statistic: `${supplyLow.cooc_facilities_pct.toFixed(0)}-${supplyHigh.cooc_facilities_pct.toFixed(0)}%`,
+    stepTitle: "of facilities offer integrated care.",
+    description: "Share of substance use treatment facilities reporting care for co-occurring serious mental illness.",
+    color: COLORS.supply,
+    caption: `${supplyStory.insight} Hover over a state for facility counts.`
+  }
+];
+
 const stateStory = html`
   <div class="state-story">
-    ${demandStories.map((story, i) => html`
+    ${stateStories.map((story, i) => html`
       <div class="state-step" data-stage="${i}">
         <div class="state-stat" style="color: ${story.color}">
           ${story.statistic}
         </div>
-        <h3>${story.title}</h3>
+        <h3>${story.stepTitle}</h3>
         <p>${story.description}</p>
         <p class="state-step-note">
           ${story.insight}
@@ -401,7 +405,7 @@ const renderStateMap = (story, width, label = story.label) => stateMap(us, state
 
 const stateMapCards = html`
   <div class="state-map-visual">
-    ${demandStories.map((story, i) => html`
+    ${stateStories.map((story, i) => html`
       <div
         class="state-map-card"
         data-stage="${i}"
@@ -410,7 +414,7 @@ const stateMapCards = html`
         <h3>${story.mapTitle}</h3>
         ${resize((width) => renderStateMap(story, width))}
         <p class="state-map-caption">
-          State estimates; hover over a state for details.
+          ${story.caption}
         </p>
       </div>
     `)}
@@ -494,58 +498,6 @@ invalidation.then(() => {
   window.removeEventListener("scroll", handleStateScroll);
   window.removeEventListener("resize", handleStateScroll);
 });
-```
-
-</section>
-
-<section class="state-section">
-
-## Supply of integrated care
-
-<p class="state-section-description">
-The map shows the share of substance use treatment facilities that report offering care for serious
-mental illness. This describes reported services, not treatment capacity.
-</p>
-
-```js
-display(html`
-  <div class="card state-card">
-    <h3>${supplyStory.title}</h3>
-    ${resize((width) => renderStateMap(supplyStory, width))}
-    <p class="state-map-caption">
-      ${supplyStory.insight} Hover over a state for facility counts.
-    </p>
-  </div>
-`);
-```
-
-</section>
-
-<section class="state-section">
-
-## Compare co-occurring demand and integrated-care supply
-
-<p class="state-section-description">
-Compare the share of adults with both conditions to the share of facilities offering integrated care.
-Each map has its own legend and percentage scale: 0–35% of adults for demand and 0–100% of facilities
-for supply.
-</p>
-
-```js
-display(html`
-  <div class="state-map-comparison">
-    <div class="state-map-panel">
-      <h3>${demandStories[2].mapTitle}</h3>
-      ${resize((width) => renderStateMap(demandStories[2], width))}
-      <p class="state-map-caption">Share of adults with both conditions.</p>
-    </div>
-    <div class="state-map-panel">
-      <h3>${supplyStory.title}</h3>
-      ${resize((width) => renderStateMap(supplyStory, width, "% of facilities"))}
-      <p class="state-map-caption">Share of facilities offering integrated care.</p>
-    </div>
-  </div>
-`);
 ```
 
 </section>
