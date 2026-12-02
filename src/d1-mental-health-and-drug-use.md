@@ -446,7 +446,7 @@ const populationNarrative = html`
         class="statistic"
         style="color: ${colors.mental}"
       >
-        About ${Math.round(mentalIllnessPercent * mentalIconCount / 100)} in ${mentalIconCount}
+        ${Math.round(mentalIllnessPercent * mentalIconCount / 100)} in ${mentalIconCount}
       </div>
 
       <h2>
@@ -463,7 +463,7 @@ const populationNarrative = html`
         class="statistic"
         style="color: ${colors.drug}"
       >
-        About ${Math.round(drugUseDisorderPercent * drugIconCount / 100)} in ${drugIconCount}
+        ${Math.round(drugUseDisorderPercent * drugIconCount / 100)} in ${drugIconCount}
       </div>
 
       <h2>
