@@ -530,7 +530,7 @@ ${highDemandLowSupply.length
 </h3>
 
 <p class="state-section-description">
-Each dot represents a state. The horizontal line for each dot shows the 95% confidence interval for the share of adults with both conditions. Dashed lines show medians across states (${medianDemand.toFixed(1)}% co-occurring demand and ${medianSupply.toFixed(1)}% integrated-care supply). Highlighted states are clearly above-median point-estimate demand and below-median integrated-care supply.
+Each dot represents a state's point estimates: co-occurring demand on the horizontal axis and integrated-care supply on the vertical axis. Dashed red lines mark the medians across states (${medianDemand.toFixed(1)}% demand and ${medianSupply.toFixed(1)}% supply). Demand estimates' 95% confidence intervals are omitted from the plot for clarity; hover over a dot to see its interval. Highlighted states are clearly above-median point-estimate demand and below-median integrated-care supply.
 </p>
 
 ```js

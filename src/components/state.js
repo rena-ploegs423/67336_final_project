@@ -54,6 +54,7 @@ export function demandSupplyScatter(rows, {width}) {
   const supplyThreshold = medY - 5;
   const flag = (d) => d.cooc_pct >= demandThreshold && d.cooc_facilities_pct <= supplyThreshold;
   const clear = rows.filter(flag);
+  const medianColor = "#C43D3D";
   const chart = Plot.plot({
     width,
     height: Math.round(Math.min(560, width * 0.7)),
@@ -61,15 +62,22 @@ export function demandSupplyScatter(rows, {width}) {
     x: {domain: [5, 13], label: "Adults with both a substance use disorder and a mental illness (%)", tickFormat: (d) => d + "%", grid: false},
     y: {domain: [0, 100], label: "Substance use treatment facilities offering co-occurring care (%)", tickFormat: (d) => d + "%", grid: false},
     marks: [
-      Plot.ruleX([medX], {strokeDasharray: "3,3", strokeOpacity: 0.5}),
-      Plot.ruleY([medY], {strokeDasharray: "3,3", strokeOpacity: 0.5}),
-      Plot.ruleY(rows, {y: "cooc_facilities_pct", x1: "cooc_lo", x2: "cooc_hi", stroke: (d) => (flag(d) ? COLORS.demand : COLORS.muted), strokeOpacity: 0.3}),
+      Plot.ruleX([medX], {stroke: medianColor, strokeWidth: 2, strokeDasharray: "6,4"}),
+      Plot.ruleY([medY], {stroke: medianColor, strokeWidth: 2, strokeDasharray: "6,4"}),
       Plot.dot(rows, {
         x: "cooc_pct", y: "cooc_facilities_pct", r: 4.5, fill: (d) => (flag(d) ? COLORS.demand : COLORS.muted), fillOpacity: (d) => (flag(d) ? 1 : 0.6), tip: true,
         title: (d) =>
           `${d.state}\n${d.cooc_pct.toFixed(1)}% of adults have both a substance use disorder and a mental illness\n(95% interval: ${d.cooc_lo.toFixed(1)}%–${d.cooc_hi.toFixed(1)}%)\n${d.cooc_facilities_pct.toFixed(0)}% of substance use treatment facilities offer co-occurring care`
       }),
       Plot.text(clear, {x: "cooc_pct", y: "cooc_facilities_pct", text: "state", dy: -10, fill: COLORS.demand, fontWeight: "bold"}),
+      Plot.text([{x: medX, y: 100, label: `${medX.toFixed(1)}%`}], {
+        x: "x", y: "y", text: "label", dx: 8, dy: 12, fill: medianColor,
+        fontWeight: "bold", textAnchor: "start"
+      }),
+      Plot.text([{x: 13, y: medY, label: `${medY.toFixed(1)}%`}], {
+        x: "x", y: "y", text: "label", dx: -6, dy: -8, fill: medianColor,
+        fontWeight: "bold", textAnchor: "end"
+      }),
       Plot.text(["Higher demand, fewer facilities offering integrated care"], {frameAnchor: "bottom-right", dx: -8, dy: -8, fill: COLORS.demand, fontWeight: "bold"})
     ]
   });
