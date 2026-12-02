@@ -43,7 +43,7 @@ const demandStories = [
     insight: `Lowest: ${amiLowest.state} (${amiLowest.ami_pct.toFixed(1)}%). Highest: ${amiHighest.state} (${amiHighest.ami_pct.toFixed(1)}%).`,
     value: "ami_pct",
     color: COLORS.mental,
-    range: ramp(COLORS.mental),
+    range: ramp(COLORS.mental, {light: 0.25, dark: 1}),
     domain: [0, 35],
     label: "% of adults",
     detail: (row) => `${row.state}\n${row.ami_pct.toFixed(1)}% of adults had a mental illness in the past year\n95% interval: ${row.ami_lo.toFixed(1)}%-${row.ami_hi.toFixed(1)}%`
@@ -56,8 +56,8 @@ const demandStories = [
     insight: `Lowest: ${sudLowest.state} (${sudLowest.sud_pct.toFixed(1)}%). Highest: ${sudHighest.state} (${sudHighest.sud_pct.toFixed(1)}%).`,
     value: "sud_pct",
     color: COLORS.drug,
-    range: ramp(COLORS.drug),
-    domain: [0, 25],
+    range: ramp(COLORS.drug, {light: 0.25, dark: 1}),
+    domain: [0, 35],
     label: "% of adults",
     detail: (row) => `${row.state}\n${row.sud_pct.toFixed(1)}% of adults had a substance use disorder in the past year\n95% interval: ${row.sud_lo.toFixed(1)}%-${row.sud_hi.toFixed(1)}%`
   },
@@ -69,8 +69,8 @@ const demandStories = [
     insight: `Lowest: ${demandLowest.state} (${demandLowest.cooc_pct.toFixed(1)}%). Highest: ${demandHighest.state} (${demandHighest.cooc_pct.toFixed(1)}%).`,
     value: "cooc_pct",
     color: COLORS.demand,
-    range: ramp(COLORS.demand),
-    domain: [0, 12],
+    range: ramp(COLORS.demand, {light: 0.25, dark: 1}),
+    domain: [0, 35],
     label: "% of adults",
     detail: (row) => `${row.state}\n${row.cooc_pct.toFixed(1)}% of adults had both a substance use disorder and a mental illness\n95% interval: ${row.cooc_lo.toFixed(1)}%-${row.cooc_hi.toFixed(1)}%`
   }

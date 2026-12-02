@@ -17,8 +17,11 @@ COLORS.mi = COLORS.mental;
 COLORS.dud = COLORS.drug;
 COLORS.demand = COLORS.both;
 COLORS.supply = COLORS.both;
-// light-to-dark color range for one hue (for choropleths that should match a fixed brand color)
-export const ramp = (c) => [d3.interpolateRgb("white", c)(0.12), d3.color(c).darker(0.4).formatHex()];
+// Light-to-dark color range for one hue; optional stops let choropleths use stronger contrast.
+export const ramp = (c, {light = 0.12, dark = 0.4} = {}) => [
+  d3.interpolateRgb("white", c)(light),
+  d3.color(c).darker(dark).formatHex()
+];
 
 // Choropleth of one percentage measure. Default scale is a fixed 0-100 so color differences are honest; pass domain for rare measures.
 export function stateMap(us, rows, {value, scheme, range, label, width, detail, domain = [0, 100]}) {
