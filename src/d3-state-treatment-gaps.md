@@ -248,6 +248,21 @@ const supplyStory = {
     max-height: 65vh;
   }
 
+  .state-map-comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 1.5vw, 24px);
+    align-items: start;
+  }
+
+  .state-map-panel {
+    min-width: 0;
+  }
+
+  .state-map-panel h3 {
+    font-size: clamp(16px, 1.35vw, 22px);
+  }
+
   .state-map-caption {
     margin: 10px 0 0;
     font-family: "Helvetica Neue", Arial, sans-serif;
@@ -294,6 +309,11 @@ const supplyStory = {
       height: clamp(290px, 48vh, 390px);
       background: var(--theme-background);
       z-index: 2;
+    }
+
+    .state-map-comparison {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
     }
 
     .state-map-card svg {
@@ -347,8 +367,9 @@ display(yearNote);
 ## Demand across states
 
 <p class="state-section-description">
-Scroll to explore how demand for mental health and substance use care varies by state. Blue represents
-mental illness, pink represents substance use disorder, and purple represents co-occurring conditions.
+Scroll through the three demand maps to explore how mental health and substance use care needs vary
+by state. Blue represents mental illness, pink represents substance use disorder, and purple represents
+co-occurring conditions.
 </p>
 
 ```js
@@ -369,6 +390,15 @@ const stateStory = html`
   </div>
 `;
 
+const renderStateMap = (story, width, label = story.label) => stateMap(us, states, {
+  value: story.value,
+  range: story.range,
+  width,
+  domain: story.domain,
+  label,
+  detail: story.detail
+});
+
 const stateMapCards = html`
   <div class="state-map-visual">
     ${demandStories.map((story, i) => html`
@@ -378,14 +408,7 @@ const stateMapCards = html`
         aria-hidden="${i !== 0}"
       >
         <h3>${story.mapTitle}</h3>
-        ${resize((width) => stateMap(us, states, {
-          value: story.value,
-          range: story.range,
-          width,
-          domain: story.domain,
-          label: story.label,
-          detail: story.detail
-        }))}
+        ${resize((width) => renderStateMap(story, width))}
         <p class="state-map-caption">
           State estimates; hover over a state for details.
         </p>
@@ -485,24 +508,44 @@ mental illness. This describes reported services, not treatment capacity.
 </p>
 
 ```js
-const supplyMap = html`
+display(html`
   <div class="card state-card">
     <h3>${supplyStory.title}</h3>
-    ${resize((width) => stateMap(us, states, {
-      value: supplyStory.value,
-      range: supplyStory.range,
-      width,
-      domain: supplyStory.domain,
-      label: supplyStory.label,
-      detail: supplyStory.detail
-    }))}
+    ${resize((width) => renderStateMap(supplyStory, width))}
     <p class="state-map-caption">
       ${supplyStory.insight} Hover over a state for facility counts.
     </p>
   </div>
-`;
+`);
+```
 
-display(supplyMap);
+</section>
+
+<section class="state-section">
+
+## Compare co-occurring demand and integrated-care supply
+
+<p class="state-section-description">
+Compare the share of adults with both conditions to the share of facilities offering integrated care.
+Each map has its own legend and percentage scale: 0–35% of adults for demand and 0–100% of facilities
+for supply.
+</p>
+
+```js
+display(html`
+  <div class="state-map-comparison">
+    <div class="state-map-panel">
+      <h3>${demandStories[2].mapTitle}</h3>
+      ${resize((width) => renderStateMap(demandStories[2], width))}
+      <p class="state-map-caption">Share of adults with both conditions.</p>
+    </div>
+    <div class="state-map-panel">
+      <h3>${supplyStory.title}</h3>
+      ${resize((width) => renderStateMap(supplyStory, width, "% of facilities"))}
+      <p class="state-map-caption">Share of facilities offering integrated care.</p>
+    </div>
+  </div>
+`);
 ```
 
 </section>
