@@ -167,6 +167,10 @@ const overlapMillions =
     margin-bottom: 18px;
   }
 
+  .step .statistic {
+    font-size: clamp(36px, 4.2vw, 68px);
+  }
+
   .supporting-text {
     font-size: clamp(15px, 1.1vw, 17px) !important;
     color: var(--theme-foreground-muted);
@@ -392,7 +396,10 @@ const definitions = html`
 ## How common are mental illness and drug use disorders?
 
 ```js
-const dots = d3.range(10).map(index => ({
+const mentalIconCount = 5;
+const drugIconCount = 10;
+
+const dots = d3.range(drugIconCount).map(index => ({
   index,
   x: 30 + index * 58,
   y: 53
@@ -400,16 +407,19 @@ const dots = d3.range(10).map(index => ({
 
 const populationStages = [
   {
+    iconCount: mentalIconCount,
     percent: 0,
     color: colors.neutral,
-    description: "Ten circles representing the U.S. adult population."
+    description: "Five gray person icons representing the U.S. adult population. Each represents 20%."
   },
   {
+    iconCount: mentalIconCount,
     percent: mentalIllnessPercent,
     color: colors.mental,
     description: `${mentalIllnessPercent.toFixed(1)}% of U.S. adults experienced mental illness in the past year.`
   },
   {
+    iconCount: drugIconCount,
     percent: drugUseDisorderPercent,
     color: colors.drug,
     description: `${drugUseDisorderPercent.toFixed(1)}% of U.S. adults had a drug use disorder in the past year.`
@@ -436,17 +446,15 @@ const populationNarrative = html`
         class="statistic"
         style="color: ${colors.mental}"
       >
-        ${mentalIllnessPercent.toFixed(1)}%
+        About ${Math.round(mentalIllnessPercent * mentalIconCount / 100)} in ${mentalIconCount}
       </div>
 
       <h2>
-        of U.S. adults experienced mental illness in the past year.
+        U.S. adults experienced mental illness in the past year.
       </h2>
 
       <p class="supporting-text">
-        Approximately
-        ${(totalMentalIllness / 1000000).toFixed(1)}
-        million people.
+        ${mentalIllnessPercent.toFixed(1)}% of U.S. adults, or about ${(totalMentalIllness / 1000000).toFixed(1)} million people.
       </p>
     </div>
 
@@ -455,17 +463,15 @@ const populationNarrative = html`
         class="statistic"
         style="color: ${colors.drug}"
       >
-        ${drugUseDisorderPercent.toFixed(1)}%
+        About ${Math.round(drugUseDisorderPercent * drugIconCount / 100)} in ${drugIconCount}
       </div>
 
       <h2>
-        of U.S. adults had a drug use disorder in the past year.
+        U.S. adults had a drug use disorder in the past year.
       </h2>
 
       <p class="supporting-text">
-        Approximately
-        ${(totalDrugUseDisorder / 1000000).toFixed(1)}
-        million people.
+        ${drugUseDisorderPercent.toFixed(1)}% of U.S. adults, or about ${(totalDrugUseDisorder / 1000000).toFixed(1)} million people.
       </p>
     </div>
 
@@ -475,34 +481,54 @@ const populationNarrative = html`
 
 ```js
 const populationChart = d3.create("svg")
-  .attr("viewBox", "0 0 590 106")
+  .attr("viewBox", "0 20 590 140")
   .attr("role", "img")
   .attr("aria-label", populationStages[0].description);
 
 const dotRadius = 24;
+const headRadius = 15;
+const headCenterY = d => d.y + dotRadius - headRadius;
 const dotDiameter = dotRadius * 2;
+const bodyGap = 5;
+const bodyHeight = 67;
+const personBody =
+  "M-8 0H8C17 0 23 7 23 16V37a4 4 0 0 1-8 0V18h-3v44a5 5 0 0 1-10 0V43h-4v19a5 5 0 0 1-10 0V18h-3v19a4 4 0 0 1-8 0V16C-23 7 -17 0 -8 0Z";
+const bodyPosition = d => `translate(${d.x}, ${d.y + dotRadius + bodyGap})`;
 
 const clipPrefix =
   `population-${Math.random().toString(36).slice(2)}`;
 
 const populationDefs = populationChart.append("defs");
 
-populationDefs.selectAll("clipPath")
+const personClips = populationDefs.selectAll("clipPath")
   .data(dots)
   .join("clipPath")
-  .attr("id", d => `${clipPrefix}-${d.index}`)
-  .append("circle")
+  .attr("id", d => `${clipPrefix}-${d.index}`);
+
+personClips.append("circle")
   .attr("cx", d => d.x)
-  .attr("cy", d => d.y)
-  .attr("r", dotRadius);
+  .attr("cy", headCenterY)
+  .attr("r", headRadius);
+
+personClips.append("path")
+  .attr("d", personBody)
+  .attr("transform", bodyPosition);
+
+populationChart.selectAll(".background-body")
+  .data(dots)
+  .join("path")
+  .attr("class", "background-body")
+  .attr("d", personBody)
+  .attr("transform", bodyPosition)
+  .attr("fill", colors.neutral);
 
 populationChart.selectAll(".background-dot")
   .data(dots)
   .join("circle")
   .attr("class", "background-dot")
   .attr("cx", d => d.x)
-  .attr("cy", d => d.y)
-  .attr("r", dotRadius)
+  .attr("cy", headCenterY)
+  .attr("r", headRadius)
   .attr("fill", colors.neutral);
 
 const coloredDotFills = populationChart.selectAll(".colored-dot")
@@ -512,15 +538,21 @@ const coloredDotFills = populationChart.selectAll(".colored-dot")
   .attr("x", d => d.x - dotRadius)
   .attr("y", d => d.y - dotRadius)
   .attr("width", 0)
-  .attr("height", dotDiameter)
+  .attr("height", dotDiameter + bodyGap + bodyHeight)
   .attr("fill", colors.mental)
   .attr("clip-path", d => `url(#${clipPrefix}-${d.index})`);
 
+const additionalFigures = populationChart
+  .selectAll(".background-body, .background-dot, .colored-dot")
+  .filter(d => d.index >= mentalIconCount)
+  .attr("opacity", 0);
+
 const populationSvg = populationChart.node();
+const iconShareLabel = html`<span>${100 / populationStages[0].iconCount}%</span>`;
 ```
 
 ```js
-// Fill each circle proportionally by area.
+// Keep the same fill scale and shared edge across the whole figure.
 function circleFillWidth(fraction, radius) {
   if (fraction <= 0) return 0;
   if (fraction >= 1) return radius * 2;
@@ -548,6 +580,9 @@ function circleFillWidth(fraction, radius) {
 
 function renderPopulation(stageIndex) {
   const currentStage = populationStages[stageIndex];
+  const sharePerIcon = 100 / currentStage.iconCount;
+
+  iconShareLabel.textContent = `${sharePerIcon}%`;
 
   populationSvg.setAttribute(
     "aria-label",
@@ -558,6 +593,21 @@ function renderPopulation(stageIndex) {
     "(prefers-reduced-motion: reduce)"
   ).matches;
 
+  const showAdditionalFigures = currentStage.iconCount > mentalIconCount;
+  const extraOpacity = showAdditionalFigures ? 1 : 0;
+
+  additionalFigures.interrupt("figure-fade");
+  if (reducedMotion) {
+    additionalFigures.attr("opacity", extraOpacity);
+  } else {
+    additionalFigures
+      .transition("figure-fade")
+      .delay(d => showAdditionalFigures ? (d.index - mentalIconCount) * 100 : 0)
+      .duration(showAdditionalFigures ? 850 : 220)
+      .ease(d3.easeCubicOut)
+      .attr("opacity", extraOpacity);
+  }
+
   coloredDotFills
     .interrupt()
     .attr("fill", currentStage.color)
@@ -567,7 +617,7 @@ function renderPopulation(stageIndex) {
     .attr("width", d => {
       const fraction = Math.max(
         0,
-        Math.min(1, (currentStage.percent - d.index * 10) / 10)
+        Math.min(1, (currentStage.percent - d.index * sharePerIcon) / sharePerIcon)
       );
 
       return circleFillWidth(fraction, dotRadius);
@@ -586,7 +636,7 @@ const populationSection = html`
       ${populationSvg}
 
       <div class="chart-caption">
-        Each circle represents 10% of U.S. adults.
+        Each figure represents ${iconShareLabel} of U.S. adults.
         Partial fills show survey-weighted proportions.
       </div>
 
@@ -653,6 +703,7 @@ invalidation.then(() => {
   cancelAnimationFrame(populationFrame);
 
   coloredDotFills.interrupt();
+  additionalFigures.interrupt("figure-fade");
 
   window.removeEventListener(
     "scroll",
