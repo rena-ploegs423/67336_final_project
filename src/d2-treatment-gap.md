@@ -570,24 +570,6 @@ const treatmentNarrative = html`
       </h2>
     </div>
 
-    <div class="treatment-step" data-stage="5">
-      <div
-        class="treatment-stat"
-        style="color: ${colors.both}"
-      >
-        ${bothTreatmentPercent.toFixed(1)}%
-      </div>
-
-      <h2>
-        received treatment for both conditions.
-      </h2>
-
-      <p>
-        The remaining adults received only one type of treatment,
-        neither type, or had unspecified responses.
-      </p>
-    </div>
-
   </div>
 `;
 ```
@@ -620,8 +602,7 @@ const treatmentHighlight = [
   "Both treatments",
   "Mental health only",
   "Drug treatment only",
-  "Neither",
-  "Both treatments"
+  "Neither"
 ];
 
 function renderTreatment(stageIndex) {
