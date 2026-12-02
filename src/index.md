@@ -360,11 +360,12 @@ const storySvg = svg.node();
 const stages = [
   {
     through: 1999,
-    visible: ["all"], focus: ["all"],
-    aria: "Total U.S. overdose deaths rose from 16,849 in 1999 to a peak of 107,941 in 2022.",
+    visible: ["all", "rx_opioid"], focus: ["all", "rx_opioid"],
+    aria: "In 1999, 16,849 Americans died of a drug overdose, 3,442 of them involving prescription opioids.",
     markers: [],
     notes: [
-      {drug: "all", year: 1999, text: "", dx: 0, dy: 0, anchor: "start"}
+      {drug: "all", year: 1999, text: "", dx: 0, dy: 0, anchor: "start"},
+      {drug: "rx_opioid", year: 1999, text: "", dx: 0, dy: 0, anchor: "start"}
     ]
   },
   {
