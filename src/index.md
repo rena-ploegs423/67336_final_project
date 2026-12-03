@@ -472,6 +472,7 @@ function renderStory(index) {
   lineGroups.transition().duration(dur)
     .attr("opacity", d => {
       if (!stage.visible.includes(d.key)) return 0;
+      if (d.key === "all") return 1; // the total line is never faded
       if (stage.fade) return 0.15;
       return stage.focus.includes(d.key) ? 1 : 0.3;
     });
