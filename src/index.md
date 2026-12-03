@@ -665,7 +665,6 @@ const storyNarrative = html`
         ${fmt(valueAt("all", 2023))} in 2023 to ${fmt(valueAt("all", 2024))} in 2024, though researchers
         are still working out why.
       </p>
-      <p><a href="./d0-overdose-trend.html">See the latest monthly numbers →</a></p>
     </div>
 
     <div class="step" data-stage="8">
@@ -750,10 +749,6 @@ invalidation.then(() => {
 ## Explore the dashboards
 
 <div class="dashboard-cards">
-  <a class="dashboard-card" href="./d0-overdose-trend">
-    <strong>Overdose Deaths</strong>
-    <span>Monthly provisional data through 2026: how far deaths have fallen since the peak.</span>
-  </a>
   <a class="dashboard-card" href="./d1-mental-health-and-drug-use">
     <strong>Mental Illness &amp; Drug Use</strong>
     <span>How often mental illness and drug use disorders occur together among U.S. adults.</span>
@@ -770,7 +765,7 @@ invalidation.then(() => {
 
 <div class="section-source">
 
-**About this data.** Final annual counts through 2024; the Overdose Deaths dashboard uses newer monthly provisional data, so its numbers may differ. Lines overlap and are not additive: a death involving several drugs counts in each line. Three lines end in 2023 because comparable 2024 counts were not available. Policy events are context, not proof of cause, except the 2010 reformulation–heroin link, which strong research supports.
+**About this data.** Final annual counts through 2024; monthly provisional counts are updated more frequently and may differ. Lines overlap and are not additive: a death involving several drugs counts in each line. Three lines end in 2023 because comparable 2024 counts were not available. Policy events are context, not proof of cause, except the 2010 reformulation–heroin link, which strong research supports.
 
 **Sources**
 
