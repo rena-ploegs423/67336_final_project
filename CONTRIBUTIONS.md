@@ -27,5 +27,13 @@ Update this log as you work (not all at once before the deadline). Non-code work
 | Nov 22 | Zdenek | Added the Dashboard 3 information to the dashboard purpose section of the interim report. | --- |
 | Nov 22 | Zdenek | Added the Dashboard 3 information to the dashboard content and description section of the interim report. | --- |
 | Nov 22 | Zdenek | Updated the data sources, initial visualization charts, project goals, and tool selection and justification sections of the interim report. | --- |
+| Dec 2 | Zdenek | Added Dashboard 3 map scrollytelling and removed the regional dot plots. | [ac22d91](https://github.com/rena-ploegs423/67336_final_project/commit/ac22d91) |
+| Dec 2 | Zdenek | Standardized demand maps to a 0–35% scale with darker colors, and refined the demand-supply scatterplot median guides and labels. | [1c7e04f](https://github.com/rena-ploegs423/67336_final_project/commit/1c7e04f), [7d4a8d5](https://github.com/rena-ploegs423/67336_final_project/commit/7d4a8d5) |
+| Dec 2 | Zdenek | Iterated on the demand-supply map flow, consolidating the paired-map comparison into one scrollytelling sequence and standardizing map legends. | [a802015](https://github.com/rena-ploegs423/67336_final_project/commit/a802015), [71dd0fc](https://github.com/rena-ploegs423/67336_final_project/commit/71dd0fc) |
+| Dec 2 | Zdenek | Added the introduction hero image and removed links to the retired Dashboard 0. | [7f4fcdd](https://github.com/rena-ploegs423/67336_final_project/commit/7f4fcdd), [77c1197](https://github.com/rena-ploegs423/67336_final_project/commit/77c1197) |
+| Dec 2 | Zdenek | Clarified Dashboard 3 measure definitions, map labels, notes, and scatterplot scale. | [54abf75](https://github.com/rena-ploegs423/67336_final_project/commit/54abf75) |
+| Dec 2 | Zdenek | Added a compact, descriptive title to the Dashboard 3 demand-supply scatterplot. | [e578767](https://github.com/rena-ploegs423/67336_final_project/commit/e578767) |
+| Dec 2 | Zdenek | Completed the team information and reflection sections of the Phase 3 final project report, and reviewed, revised, and refined the Dashboard 3 content and description section. | --- |
+| Dec 2 | Zdenek | Worked on the project presentation. | --- |
 
 
