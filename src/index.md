@@ -7,6 +7,15 @@ theme: [air, wide]
 
 ## By Eu-Rway Chew, Serena Ploeger, Zdenek Rusek Kotva
 
+```js
+const treatmentGapsImage = await FileAttachment("image/treatment_gaps.jpg").url();
+display(html`
+  <figure class="landing-hero">
+    <img src="${treatmentGapsImage}" alt="A person looking over several prescription bottles on a table." />
+  </figure>
+`);
+```
+
 <p class="story-intro">
 America's overdose crisis came in three waves. Scroll to see what drove each one,
 and what has started to bring deaths down.
@@ -45,6 +54,21 @@ const fmt = d3.format(",");
     line-height: 1.55;
     max-width: 720px;
     margin: 18px 0 8px;
+  }
+
+  .landing-hero {
+    max-width: 1000px;
+    margin: 20px 0 24px;
+  }
+
+  .landing-hero img {
+    display: block;
+    width: 100%;
+    height: clamp(220px, 36vw, 400px);
+    max-width: 100%;
+    object-fit: cover;
+    object-position: center 45%;
+    border-radius: 8px;
   }
 
   /* SCROLLYTELLING LAYOUT (same mechanism and sizing as dashboard 1) */
@@ -750,6 +774,7 @@ invalidation.then(() => {
 
 **Sources**
 
+- Hero image: The Villa Treatment Center, [“How Does Addiction Impact Mental Health?”](https://thevillatreatmentcenter.com/how-does-addiction-impact-mental-health/)
 - National Institute on Drug Abuse, [Drug Overdose Deaths: Facts and Figures](https://nida.nih.gov/research-topics/trends-statistics/overdose-death-rates) (CDC WONDER data, 1999–2023)
 - CDC, [FastStats: Drug Overdoses](https://www.cdc.gov/nchs/fastats/drug-overdoses.htm) (final 2024 counts)
 - NCHS, [Data Brief 549](https://cdc.gov/nchs/products/databriefs/db549.htm) (age-adjusted overdose death rates, 2023–2024)
