@@ -35,5 +35,5 @@ Update this log as you work (not all at once before the deadline). Non-code work
 | Dec 2 | Zdenek | Added a compact, descriptive title to the Dashboard 3 demand-supply scatterplot. | [e578767](https://github.com/rena-ploegs423/67336_final_project/commit/e578767) |
 | Dec 2 | Zdenek | Completed the team information and reflection sections of the Phase 3 final project report, and reviewed, revised, and refined the Dashboard 3 content and description section. | --- |
 | Dec 2 | Zdenek | Worked on the project presentation. | --- |
-
+| Dec 2 | Eu-Rway | Project Presentation, Finishing Touches to Dashboardes, Worked on Report | --- |
 
