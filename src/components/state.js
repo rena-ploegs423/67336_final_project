@@ -78,6 +78,7 @@ export function demandSupplyScatter(rows, {width}) {
     width,
     height: Math.round(Math.min(560, width * 0.7)),
     marginLeft: 60,
+    title: "Co-occurring demand vs. integrated-care supply",
     x: {domain: [0, 13], label: "Co-occurring conditions among adults (%)", tickFormat: (d) => d + "%", grid: false},
     y: {domain: [0, 100], label: "Facilities reporting integrated services (%)", tickFormat: (d) => d + "%", grid: false},
     marks: [

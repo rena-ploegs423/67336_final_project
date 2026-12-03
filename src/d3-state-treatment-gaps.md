@@ -256,6 +256,13 @@ const supplyStory = {
     min-width: 0;
   }
 
+  .state-card figure > h2 {
+    font-size: clamp(17px, 1.5vw, 21px);
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0 0 8px;
+  }
+
   .state-map-card h3,
   .state-card h3,
   .state-card h4 {
